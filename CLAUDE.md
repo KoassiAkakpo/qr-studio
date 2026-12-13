@@ -52,7 +52,7 @@ Almost every change touches one of two independent concerns, and keeping them se
 - [components/type-forms.tsx](components/type-forms.tsx): a `TypeForm` case.
 - [app/page.tsx](app/page.tsx): an entry in `TYPE_ICONS` — the only thing left outside `lib/`, because icons are JSX. It is typed `Record<QrType, ReactNode>`, so TypeScript refuses to compile until you add it.
 
-`TYPE_ORDER` is derived from `QR_TYPE_META`'s keys, not maintained by hand, and drives both the sidebar and the batch `Select`. A new type appears in both automatically.
+`TYPE_ORDER` is derived from `QR_TYPE_META`'s keys, not maintained by hand, and drives the sidebar, which picks the type for both tabs. A new type appears there automatically.
 
 Encoding conventions established in `buildQrPayload`: `mailto:` built by hand with `encodeURIComponent` (**never `URLSearchParams`** — it encodes spaces as `+`, which mail clients show literally), `tel:`/`smsto:`, `WIFI:` with `escapeWifi`, `geo:`, `VEVENT` inside a full `VCALENDAR` envelope, vCard 3.0. `ensureUrl` prepends `https://` only when no scheme is present.
 
@@ -318,11 +318,20 @@ Two supporting rules earn their place:
   while the viewport is still above 768px. It is kept for consistency of kind, not
   for a visible fix. Verified by moving `sm` to 1000px: a 924px column inside a
   1400px viewport then collapses to one column, which a media query would not do.
-- `.qr-type-bar` is a single non-wrapping row that scrolls horizontally. The nine
-  types used to own a 220px column that ran 362px tall and left 1276px of dead
-  space under it. Because it scrolls, the active type can start off-screen on a
-  phone, so an effect keyed to `type` scrolls `[data-type-active]` into view —
-  with `block: "nearest"`, or it would drag the page down as well.
+- **The QR types live in a full-height `AppShell.Navbar`** (`layout="alt"`, 248px,
+  collapsing into a burger drawer below `md`). This is not the 220px column the
+  types once had *inside* the content, which ran 362px tall and left 1276px of dead
+  space under it: the navbar spans the window and its bottom card (the switch to
+  the other tab) fills the rest. In `alt` the mobile drawer covers the header, so
+  the drawer carries its own `Burger` to close, and picking a type closes it.
+  The fixed header is 60px, which is where `.qr-sticky-aside`'s `top: 76px` comes
+  from; change one and change the other.
+
+  The sidebar picks the type for the batch tab too, so `BatchMode` has no type
+  `Select` and is rendered with `key={type}`: changing type remounts it, which
+  drops rows imported for the old type. Its unmount effect sets `cancelRef`, so a
+  ZIP export running when the type or the tab changes stops instead of finishing
+  in the background and downloading later.
 
 `AppearancePanel` lays its four sections out with `SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}`
 rather than stacking them; stacked they were 1182px tall, of which 39% was visible

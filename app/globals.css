@@ -57,7 +57,7 @@ body {
   grid-template-columns: minmax(0, 1fr) 420px;
 }
 
-/* Le décalage laisse passer le bandeau collant de l'en-tête. */
+/* Le décalage laisse passer l'en-tête fixe de l'AppShell (60px) plus 16px. */
 .qr-sticky-aside {
   position: sticky;
   top: 76px;
@@ -72,22 +72,6 @@ body {
   gap: 24px;
   align-items: start;
   grid-template-columns: minmax(0, 1fr) 300px;
-}
-
-/* Barre des types : une seule rangée qui défile latéralement plutôt que de
-   passer à la ligne, pour que la hauteur de l'en-tête ne bouge pas d'un type
-   à l'autre. */
-.qr-type-bar {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 4px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-}
-
-.qr-type-bar > * {
-  flex: 0 0 auto;
 }
 
 @media (max-width: 75em) {

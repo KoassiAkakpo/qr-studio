@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import {
   Accordion,
@@ -10,7 +10,6 @@ import {
   Card,
   Group,
   Progress,
-  Select,
   SimpleGrid,
   Stack,
   Text,
@@ -24,7 +23,6 @@ import {
   QR_TYPE_META,
   rowToFormData,
   templateHeadersFor,
-  TYPE_ORDER,
   type QrFormData,
   type QrType,
 } from "@/lib/qr-payloads";
@@ -60,12 +58,10 @@ interface BatchRow {
 
 export function BatchMode({
   type,
-  onTypeChange,
   appearance,
   onAppearanceChange,
 }: {
   type: QrType;
-  onTypeChange: (t: QrType) => void;
   appearance: QrAppearance;
   onAppearanceChange: (a: QrAppearance) => void;
 }) {
@@ -80,6 +76,11 @@ export function BatchMode({
   const [warning, setWarning] = useState("");
   const [error, setError] = useState("");
   const cancelRef = useRef(false);
+
+  // Le composant est démonté quand on change de type dans la sidebar (la page
+  // le remonte par sa clé) ou qu'on repasse en Single. Sans ceci, un export en
+  // cours continuerait en arrière-plan et téléchargerait un ZIP plus tard.
+  useEffect(() => () => { cancelRef.current = true; }, []);
 
   const expected = useMemo(() => templateHeadersFor(type), [type]);
   // Sans mémoïsation, ce littéral est un nouvel objet à chaque rendu : les douze
@@ -197,13 +198,11 @@ export function BatchMode({
       <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
         <Card withBorder radius="md" p="md" h="100%">
           <Stack gap="sm">
-            <Title order={6}>1 · Choose type &amp; template</Title>
-            <Select
-              label="QR type"
-              value={type}
-              onChange={(v) => { if (v) { onTypeChange(v as QrType); reset(); } }}
-              data={TYPE_ORDER.map((t) => ({ value: t, label: QR_TYPE_META[t].label }))}
-            />
+            <Title order={6}>1 · Download the template</Title>
+            <Text size="sm">
+              Type: <Text span fw={600}>{QR_TYPE_META[type].label}</Text>
+            </Text>
+            <Text size="xs" c="dimmed">Pick another type in the sidebar.</Text>
             <div style={{ background: "var(--mantine-color-default-hover)", borderRadius: 8, padding: 12 }}>
               <Text size="xs" fw={600}>Expected columns:</Text>
               <Text size="xs" ff="monospace" mt={4}>{expected.join(", ")}</Text>
