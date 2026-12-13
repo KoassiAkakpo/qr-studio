@@ -19,8 +19,6 @@ import {
   Textarea,
   ThemeIcon,
   Title,
-  useComputedColorScheme,
-  useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
@@ -33,12 +31,10 @@ import {
   IconLink,
   IconMail,
   IconMapPin,
-  IconMoon,
   IconPhone,
   IconQrcode,
   IconShare,
   IconShare2,
-  IconSun,
   IconLetterT,
   IconUser,
   IconWifi,
@@ -65,6 +61,7 @@ import { QrPreview, renderQrPngBlob } from "@/components/qr-preview";
 import { AppearancePanel } from "@/components/appearance-panel";
 import { BatchMode } from "@/components/batch-mode";
 import { UpdateButton } from "@/components/update-button";
+import { ColorSchemeMenu } from "@/components/color-scheme-menu";
 
 /**
  * `navigator` n'existe pas au rendu serveur. useSyncExternalStore expose un
@@ -101,8 +98,6 @@ export default function Home() {
   const [previewTab, setPreviewTab] = useState<PreviewTab>("qr");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { setColorScheme } = useMantineColorScheme();
-  const computedScheme = useComputedColorScheme("light", { getInitialValueInEffect: true });
 
   const payload = useMemo(() => buildQrPayload(formData), [formData]);
   const bytes = payloadByteLength(payload);
@@ -259,21 +254,7 @@ export default function Home() {
             >
               <IconBrandGithub size={18} />
             </ActionIcon>
-            {/* Les deux icônes sont rendues et c'est le CSS qui en masque une.
-                Choisir en JS ferait diverger le rendu serveur du premier rendu
-                client dès qu'un thème explicite est stocké, et l'hydratation
-                échouerait. Le schéma calculé ne sert que dans le gestionnaire
-                de clic, où il n'influence aucun rendu. */}
-            <ActionIcon
-              variant="default"
-              size="lg"
-              radius="md"
-              onClick={() => setColorScheme(computedScheme === "dark" ? "light" : "dark")}
-              aria-label="Toggle colour scheme"
-            >
-              <IconSun size={18} className="mantine-light-hidden" />
-              <IconMoon size={18} className="mantine-dark-hidden" />
-            </ActionIcon>
+            <ColorSchemeMenu />
           </Group>
         </Group>
       </AppShell.Header>
